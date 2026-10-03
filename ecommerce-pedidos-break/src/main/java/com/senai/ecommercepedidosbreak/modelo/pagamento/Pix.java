@@ -1,5 +1,8 @@
 package com.senai.ecommercepedidosbreak.modelo.pagamento;
 
+import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 import java.math.BigDecimal;
 
 public class Pix extends FormaPagamento {
@@ -12,10 +15,7 @@ public class Pix extends FormaPagamento {
     }
 
     public void setChave(String chave) {
-        if (chave == null || chave.isBlank()) {
-            throw new IllegalArgumentException("Chave Pix é obrigatória");
-        }
-        this.chave = chave;
+        this.chave = Validador.textoObrigatorio(chave, "chave Pix");
     }
 
     public String getChave() {
@@ -23,11 +23,15 @@ public class Pix extends FormaPagamento {
     }
 
     @Override
-    public boolean processar() {
-        // simulação: um Pix é aprovado na hora
+    public String getNomeDaForma() {
+        return "Pix";
+    }
+
+    @Override
+    public void processar() throws PagamentoRecusadoException {
+        
         System.out.println("Processando Pix para a chave " + chave);
         marcarComoProcessado();
-        return true;
     }
 
     @Override

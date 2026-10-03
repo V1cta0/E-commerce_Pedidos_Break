@@ -1,6 +1,10 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
+import com.senai.ecommercepedidosbreak.excecao.EstoqueInsuficienteException;
+import com.senai.ecommercepedidosbreak.excecao.Mensagens;
+import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
 import com.senai.ecommercepedidosbreak.modelo.pagamento.FormaPagamento;
+import com.senai.ecommercepedidosbreak.util.Validador;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,16 +12,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Pedido do e-commerce.
- * <p>
- * Relacionamentos:
- * <ul>
- *   <li>Pedido -&gt; Cliente: associação obrigatória (1). O construtor recusa cliente nulo.</li>
- *   <li>Pedido ◆ ItemPedido: composição. O pedido cria os próprios itens.</li>
- *   <li>Pedido -&gt; FormaPagamento: associação opcional (0..1), só existe após o pagamento.</li>
- * </ul>
- */
 public class Pedido {
 
     private final String numero;
@@ -28,34 +22,23 @@ public class Pedido {
     private FormaPagamento formaPagamento;
 
     public Pedido(String numero, Cliente cliente) {
-        if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException("Número do pedido é obrigatório");
-        }
-        if (cliente == null) {
-            throw new IllegalArgumentException("Pedido exige um cliente");
-        }
-        this.numero = numero;
-        this.cliente = cliente;
+        this.numero = Validador.textoObrigatorio(numero, "número do pedido");
+        this.cliente = Validador.obrigatorio(cliente, "cliente");
         this.data = LocalDateTime.now();
         this.situacao = SituacaoPedido.ABERTO;
     }
 
-    /**
-     * O pedido CRIA o próprio item (composição): quem chama entrega o
-     * produto e a quantidade, nunca um ItemPedido pronto.
-     */
-    public void adicionarItem(Produto produto, int quantidade) {
-        if (produto == null) {
-            throw new IllegalArgumentException("Produto é obrigatório");
+    public void adicionarItem(Produto produto, int quantidade) throws EstoqueInsuficienteException {
+        Validador.obrigatorio(produto, "produto");
+        if (situacao != SituacaoPedido.ABERTO) {
+            throw new IllegalStateException(
+                    String.format(Mensagens.PEDIDO_NAO_ACEITA_ITENS, numero, situacao));
         }
-        if (!produto.temEstoqueDisponivel(quantidade)) {
-            throw new IllegalStateException("Estoque insuficiente para " + produto.getNome());
-        }
-        itens.add(new ItemPedido(produto, quantidade));
+        ItemPedido item = new ItemPedido(produto, quantidade);
         produto.baixarEstoque(quantidade);
+        itens.add(item);
     }
 
-    /** Nunca devolve a lista interna — sempre uma cópia somente leitura. */
     public List<ItemPedido> getItens() {
         return Collections.unmodifiableList(itens);
     }
@@ -68,30 +51,33 @@ public class Pedido {
         return total;
     }
 
-    /**
-     * Associa uma forma de pagamento e marca o pedido como pago. Um pedido
-     * sem itens (multiplicidade 1..*) não pode ser pago.
-     */
-    public void pagar(FormaPagamento formaPagamento) {
+    public void pagar(FormaPagamento formaPagamento) throws PagamentoRecusadoException {
+        Validador.obrigatorio(formaPagamento, "forma de pagamento");
+        if (situacao == SituacaoPedido.CANCELADO) {
+            throw new IllegalStateException(String.format(Mensagens.PEDIDO_CANCELADO, numero));
+        }
+        if (situacao != SituacaoPedido.ABERTO) {
+            throw new IllegalStateException(String.format(Mensagens.PEDIDO_JA_PAGO, numero, situacao));
+        }
         if (itens.isEmpty()) {
-            throw new IllegalStateException("Não é possível pagar um pedido sem itens");
+            throw new IllegalStateException(String.format(Mensagens.PEDIDO_SEM_ITENS_PAGAMENTO, numero));
         }
-        if (formaPagamento == null) {
-            throw new IllegalArgumentException("Forma de pagamento é obrigatória para pagar");
+        BigDecimal total = calcularValorTotal();
+        if (formaPagamento.getValor().compareTo(total) != 0) {
+            throw new IllegalArgumentException(
+                    String.format(Mensagens.VALOR_PAGAMENTO_DIVERGENTE, formaPagamento.getValor(), total));
         }
-        if (!formaPagamento.processar()) {
-            throw new IllegalStateException("Pagamento não foi aprovado");
-        }
+        formaPagamento.processar();
         this.formaPagamento = formaPagamento;
         this.situacao = SituacaoPedido.PAGO;
     }
 
     public void finalizar() {
         if (itens.isEmpty()) {
-            throw new IllegalStateException("Não é possível finalizar um pedido sem itens");
+            throw new IllegalStateException(String.format(Mensagens.PEDIDO_SEM_ITENS_FINALIZAR, numero));
         }
         if (situacao != SituacaoPedido.PAGO) {
-            throw new IllegalStateException("Pedido precisa estar pago antes de finalizar");
+            throw new IllegalStateException(String.format(Mensagens.PEDIDO_NAO_PAGO, numero, situacao));
         }
         this.situacao = SituacaoPedido.ENVIADO;
     }

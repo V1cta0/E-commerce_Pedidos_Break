@@ -1,10 +1,19 @@
 package com.senai.ecommercepedidosbreak.modelo.pagamento;
 
+import com.senai.ecommercepedidosbreak.excecao.Mensagens;
+import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
+import com.senai.ecommercepedidosbreak.util.Validador;
+
+import java.io.IOException;
 import java.math.BigDecimal;
 
 public class CartaoCredito extends FormaPagamento {
 
     private static final int MAXIMO_DE_PARCELAS = 12;
+
+    static final String FINAL_RECUSADO_PELA_OPERADORA = "0000";
+    
+    static final String FINAL_OPERADORA_FORA_DO_AR = "9999";
 
     private String numeroMascarado;
     private String bandeira;
@@ -18,28 +27,20 @@ public class CartaoCredito extends FormaPagamento {
     }
 
     public void setNumeroMascarado(String numeroMascarado) {
-        if (numeroMascarado == null || numeroMascarado.isBlank()) {
-            throw new IllegalArgumentException("Número (mascarado) do cartão é obrigatório");
+        String numero = Validador.textoObrigatorio(numeroMascarado, "número do cartão");
+        if (!numero.matches(".*\\d{4}$")) {
+            throw new IllegalArgumentException(String.format(Mensagens.CARTAO_INVALIDO, numeroMascarado));
         }
-        this.numeroMascarado = numeroMascarado;
+        this.numeroMascarado = numero;
     }
 
     public void setBandeira(String bandeira) {
-        if (bandeira == null || bandeira.isBlank()) {
-            throw new IllegalArgumentException("Bandeira é obrigatória");
-        }
-        this.bandeira = bandeira;
+        this.bandeira = Validador.textoObrigatorio(bandeira, "bandeira");
     }
 
-    /**
-     * @param quantidadeDeParcelas entre 1 e {@value #MAXIMO_DE_PARCELAS}.
-     */
     public void setQuantidadeDeParcelas(int quantidadeDeParcelas) {
-        if (quantidadeDeParcelas < 1 || quantidadeDeParcelas > MAXIMO_DE_PARCELAS) {
-            throw new IllegalArgumentException(
-                    "Quantidade de parcelas deve estar entre 1 e " + MAXIMO_DE_PARCELAS);
-        }
-        this.quantidadeDeParcelas = quantidadeDeParcelas;
+        this.quantidadeDeParcelas = Validador.inteiroEntre(
+                quantidadeDeParcelas, 1, MAXIMO_DE_PARCELAS, "quantidade de parcelas");
     }
 
     public String getBandeira() {
@@ -51,12 +52,32 @@ public class CartaoCredito extends FormaPagamento {
     }
 
     @Override
-    public boolean processar() {
-        // simulação: cartão é aprovado na hora
+    public String getNomeDaForma() {
+        return "Cartão de crédito";
+    }
+
+    @Override
+    public void processar() throws PagamentoRecusadoException {
+        try {
+            consultarOperadora();
+        } catch (IOException e) {
+
+            throw new PagamentoRecusadoException(getNomeDaForma(), getValor(),
+                    Mensagens.MOTIVO_GATEWAY_INDISPONIVEL, e);
+        }
+        if (numeroMascarado.endsWith(FINAL_RECUSADO_PELA_OPERADORA)) {
+            throw new PagamentoRecusadoException(getNomeDaForma(), getValor(),
+                    Mensagens.MOTIVO_CARTAO_NAO_AUTORIZADO);
+        }
         System.out.println("Processando cartão " + bandeira + " " + numeroMascarado
                 + " em " + quantidadeDeParcelas + "x");
         marcarComoProcessado();
-        return true;
+    }
+
+    private void consultarOperadora() throws IOException {
+        if (numeroMascarado.endsWith(FINAL_OPERADORA_FORA_DO_AR)) {
+            throw new IOException("Timeout ao contatar a operadora (simulação)");
+        }
     }
 
     @Override

@@ -1,9 +1,7 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
-/**
- * Endereço de um Cliente. Relacionamento 0..1: um cliente pode não ter
- * endereço cadastrado ainda.
- */
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 public class Endereco {
 
     private final String logradouro;
@@ -13,20 +11,11 @@ public class Endereco {
     private final String cep;
 
     public Endereco(String logradouro, String numero, String cidade, String uf, String cep) {
-        if (logradouro == null || logradouro.isBlank()) {
-            throw new IllegalArgumentException("Logradouro é obrigatório");
-        }
-        if (cidade == null || cidade.isBlank()) {
-            throw new IllegalArgumentException("Cidade é obrigatória");
-        }
-        if (uf == null || uf.trim().length() != 2) {
-            throw new IllegalArgumentException("UF deve ter 2 letras: " + uf);
-        }
-        this.logradouro = logradouro.trim();
-        this.numero = numero == null ? "S/N" : numero.trim();
-        this.cidade = cidade.trim();
-        this.uf = uf.trim().toUpperCase();
-        this.cep = cep;
+        this.logradouro = Validador.textoObrigatorio(logradouro, "logradouro");
+        this.numero = (numero == null || numero.isBlank()) ? "S/N" : numero.trim();
+        this.cidade = Validador.textoObrigatorio(cidade, "cidade");
+        this.uf = Validador.uf(uf);
+        this.cep = Validador.cepOpcional(cep);
     }
 
     public String getLogradouro() {

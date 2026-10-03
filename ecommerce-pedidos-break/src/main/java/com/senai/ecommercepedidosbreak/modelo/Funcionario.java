@@ -1,9 +1,7 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
-/**
- * Funcionário da loja. Segunda filha de Pessoa: reaproveita nome, documento
- * e validações, sem duplicar nada.
- */
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 public class Funcionario extends Pessoa {
 
     private String matricula;
@@ -16,17 +14,11 @@ public class Funcionario extends Pessoa {
     }
 
     public void setMatricula(String matricula) {
-        if (matricula == null || matricula.isBlank()) {
-            throw new IllegalArgumentException("Matrícula é obrigatória");
-        }
-        this.matricula = matricula.trim();
+        this.matricula = Validador.textoObrigatorio(matricula, "matrícula");
     }
 
     public void setCargo(String cargo) {
-        if (cargo == null || cargo.isBlank()) {
-            throw new IllegalArgumentException("Cargo é obrigatório");
-        }
-        this.cargo = cargo.trim();
+        this.cargo = Validador.textoObrigatorio(cargo, "cargo");
     }
 
     public String getMatricula() {

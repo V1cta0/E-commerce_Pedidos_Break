@@ -1,5 +1,9 @@
 package com.senai.ecommercepedidosbreak.modelo.pagamento;
 
+import com.senai.ecommercepedidosbreak.excecao.Mensagens;
+import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -15,10 +19,7 @@ public class Boleto extends FormaPagamento {
     }
 
     public void setDataDeVencimento(LocalDate dataDeVencimento) {
-        if (dataDeVencimento == null || dataDeVencimento.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Data de vencimento não pode estar no passado");
-        }
-        this.dataDeVencimento = dataDeVencimento;
+        this.dataDeVencimento = Validador.dataNaoPassada(dataDeVencimento, "data de vencimento");
     }
 
     private String gerarCodigoDeBarras() {
@@ -34,12 +35,21 @@ public class Boleto extends FormaPagamento {
     }
 
     @Override
-    public boolean processar() {
-        // simulação: boleto fica pendente de compensação
+    public String getNomeDaForma() {
+        return "Boleto";
+    }
+
+    @Override
+    public void processar() throws PagamentoRecusadoException {
+        
+        if (dataDeVencimento.isBefore(LocalDate.now())) {
+            throw new PagamentoRecusadoException(getNomeDaForma(), getValor(),
+                    String.format(Mensagens.MOTIVO_BOLETO_VENCIDO, dataDeVencimento));
+        }
+        
         System.out.println("Boleto gerado, código " + codigoDeBarras
                 + ", vencimento em " + dataDeVencimento);
         marcarComoProcessado();
-        return true;
     }
 
     @Override

@@ -1,12 +1,10 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
+import com.senai.ecommercepedidosbreak.excecao.EstoqueInsuficienteException;
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 import java.math.BigDecimal;
 
-/**
- * Produto do catálogo. O código nasce com o produto e não pode ser alterado
- * depois (sem setter público) — assim como preço e estoque nunca ficam
- * negativos.
- */
 public class Produto {
 
     private static int totalDeProdutosCriados = 0;
@@ -19,10 +17,7 @@ public class Produto {
     private boolean ativo;
 
     public Produto(String codigo, String nome, String descricao, BigDecimal preco, int quantidadeEmEstoque) {
-        if (codigo == null || codigo.isBlank()) {
-            throw new IllegalArgumentException("Código é obrigatório");
-        }
-        this.codigo = codigo.trim();
+        this.codigo = Validador.textoObrigatorio(codigo, "código");
         setNome(nome);
         setDescricao(descricao);
         setPreco(preco);
@@ -31,40 +26,24 @@ public class Produto {
         totalDeProdutosCriados++;
     }
 
-    /** Construtor reduzido: produto sem descrição informada ainda. */
     public Produto(String codigo, String nome, BigDecimal preco, int quantidadeEmEstoque) {
         this(codigo, nome, "", preco, quantidadeEmEstoque);
     }
 
     public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome é obrigatório");
-        }
-        this.nome = nome.trim();
+        this.nome = Validador.textoObrigatorio(nome, "nome");
     }
 
     public void setDescricao(String descricao) {
         this.descricao = descricao == null ? "" : descricao.trim();
     }
 
-    /**
-     * @param preco preço de venda; não pode ser nulo ou negativo.
-     */
     public void setPreco(BigDecimal preco) {
-        if (preco == null || preco.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Preço não pode ser negativo: " + preco);
-        }
-        this.preco = preco;
+        this.preco = Validador.naoNegativo(preco, "preço");
     }
 
-    /**
-     * @param quantidadeEmEstoque quantidade disponível; não pode ser negativa.
-     */
     public void setQuantidadeEmEstoque(int quantidadeEmEstoque) {
-        if (quantidadeEmEstoque < 0) {
-            throw new IllegalArgumentException("Estoque não pode ser negativo: " + quantidadeEmEstoque);
-        }
-        this.quantidadeEmEstoque = quantidadeEmEstoque;
+        this.quantidadeEmEstoque = Validador.inteiroNaoNegativo(quantidadeEmEstoque, "quantidade em estoque");
     }
 
     public void setAtivo(boolean ativo) {
@@ -103,17 +82,13 @@ public class Produto {
         return ativo && quantidade > 0 && quantidade <= quantidadeEmEstoque;
     }
 
-    /**
-     * Dá baixa no estoque. Recusa quantidade não positiva e maior que o
-     * disponível.
-     */
-    public void baixarEstoque(int quantidade) {
-        if (quantidade <= 0) {
-            throw new IllegalArgumentException("Quantidade deve ser positiva");
+    public void baixarEstoque(int quantidade) throws EstoqueInsuficienteException {
+        Validador.inteiroPositivo(quantidade, "quantidade");
+        if (!ativo) {
+            throw new EstoqueInsuficienteException(nome, quantidade, 0);
         }
         if (quantidade > quantidadeEmEstoque) {
-            throw new IllegalArgumentException(
-                    "Estoque insuficiente. Disponível: " + quantidadeEmEstoque);
+            throw new EstoqueInsuficienteException(nome, quantidade, quantidadeEmEstoque);
         }
         this.quantidadeEmEstoque -= quantidade;
     }

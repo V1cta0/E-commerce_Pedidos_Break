@@ -1,9 +1,6 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
-/**
- * Cliente do e-commerce. É uma Pessoa (herança) e opcionalmente tem um
- * Endereco (associação 0..1).
- */
+import com.senai.ecommercepedidosbreak.util.Validador;
 public class Cliente extends Pessoa {
 
     private static int totalDeClientesCriados = 0;
@@ -19,26 +16,18 @@ public class Cliente extends Pessoa {
         totalDeClientesCriados++;
     }
 
-    /** Construtor reduzido: cliente sem telefone informado ainda. */
     public Cliente(String nome, String cpf, String email) {
         this(nome, cpf, email, null);
     }
 
-    /**
-     * @param email e-mail do cliente; precisa conter "@".
-     */
     public void setEmail(String email) {
-        if (email == null || !email.contains("@")) {
-            throw new IllegalArgumentException("E-mail inválido: " + email);
-        }
-        this.email = email.trim();
+        this.email = Validador.email(email);
     }
 
     public void setTelefone(String telefone) {
-        this.telefone = telefone == null ? null : telefone.trim();
+        this.telefone = Validador.telefoneOpcional(telefone);
     }
 
-    /** O endereço é opcional (0..1): pode ser cadastrado depois. */
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
     }

@@ -1,12 +1,9 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 import java.math.BigDecimal;
 
-/**
- * Item de um pedido. Guarda uma associação obrigatória com o Produto e o
- * preço praticado no momento da compra — que não muda mesmo que o preço do
- * produto mude depois (por isso não tem setter).
- */
 public class ItemPedido {
 
     private final Produto produto;
@@ -14,22 +11,13 @@ public class ItemPedido {
     private final BigDecimal precoPraticado;
 
     public ItemPedido(Produto produto, int quantidade) {
-        if (produto == null) {
-            throw new IllegalArgumentException("Item de pedido exige um produto");
-        }
-        this.produto = produto;
+        this.produto = Validador.obrigatorio(produto, "produto");
         setQuantidade(quantidade);
         this.precoPraticado = produto.getPreco();
     }
 
-    /**
-     * @param quantidade quantidade do item; precisa ser maior que zero.
-     */
     public void setQuantidade(int quantidade) {
-        if (quantidade <= 0) {
-            throw new IllegalArgumentException("Quantidade deve ser maior que zero: " + quantidade);
-        }
-        this.quantidade = quantidade;
+        this.quantidade = Validador.inteiroPositivo(quantidade, "quantidade");
     }
 
     public Produto getProduto() {

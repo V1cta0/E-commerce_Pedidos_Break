@@ -1,10 +1,7 @@
 package com.senai.ecommercepedidosbreak.modelo;
 
-/**
- * Conceito abstrato que representa qualquer pessoa do sistema (Cliente,
- * Funcionario, etc). Concentra nome e documento, validados, e obriga cada
- * tipo concreto a saber se identificar do seu próprio jeito.
- */
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 public abstract class Pessoa {
 
     private String nome;
@@ -15,28 +12,12 @@ public abstract class Pessoa {
         setDocumento(documento);
     }
 
-    /**
-     * @param nome nome da pessoa; não pode ser nulo ou em branco.
-     */
     public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome é obrigatório");
-        }
-        this.nome = nome.trim();
+        this.nome = Validador.textoObrigatorio(nome, "nome");
     }
 
-    /**
-     * @param documento documento (CPF/CNPJ) da pessoa; aceita apenas dígitos.
-     */
     public void setDocumento(String documento) {
-        if (documento == null || documento.isBlank()) {
-            throw new IllegalArgumentException("Documento é obrigatório");
-        }
-        String normalizado = documento.replaceAll("\\D", "");
-        if (normalizado.isEmpty()) {
-            throw new IllegalArgumentException("Documento deve conter dígitos: " + documento);
-        }
-        this.documento = normalizado;
+        this.documento = Validador.documento(documento);
     }
 
     public String getNome() {
@@ -47,15 +28,8 @@ public abstract class Pessoa {
         return documento;
     }
 
-    /**
-     * Cada tipo de pessoa se identifica do seu próprio jeito.
-     * @return identificação legível da pessoa.
-     */
     public abstract String getIdentificacao();
 
-    /**
-     * Comportamento comum, herdado pronto por todas as filhas.
-     */
     public String getResumo() {
         return nome + " (" + documento + ")";
     }

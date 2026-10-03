@@ -1,12 +1,11 @@
 package com.senai.ecommercepedidosbreak.modelo.pagamento;
 
+import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
+import com.senai.ecommercepedidosbreak.util.Validador;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Forma de pagamento de um pedido. Ninguém de fora instancia diretamente —
- * só as filhas concretas, por isso o construtor é protected.
- */
 public abstract class FormaPagamento {
 
     private BigDecimal valor;
@@ -17,10 +16,7 @@ public abstract class FormaPagamento {
     }
 
     public void setValor(BigDecimal valor) {
-        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Valor do pagamento deve ser positivo");
-        }
-        this.valor = valor;
+        this.valor = Validador.positivo(valor, "valor do pagamento");
     }
 
     public BigDecimal getValor() {
@@ -35,10 +31,12 @@ public abstract class FormaPagamento {
         this.dataDoPagamento = LocalDateTime.now();
     }
 
-    /** Cada forma de pagamento processa do seu próprio jeito. */
-    public abstract boolean processar();
+    public String getNomeDaForma() {
+        return getClass().getSimpleName();
+    }
 
-    /** Comportamento comum, herdado pronto por todas as filhas. */
+    public abstract void processar() throws PagamentoRecusadoException;
+
     public String getResumo() {
         return String.format("%s no valor de R$ %s", getClass().getSimpleName(), valor);
     }
