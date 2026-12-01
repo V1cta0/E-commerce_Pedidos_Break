@@ -1,0 +1,13 @@
+# Aula 11: relatório e classes geradas não se versionam
+target/
+out/
+
+# Segredos e configuração local
+.env
+application-local.properties
+database.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/

@@ -4,6 +4,7 @@ import com.senai.ecommercepedidosbreak.excecao.ClienteNaoEncontradoException;
 import com.senai.ecommercepedidosbreak.excecao.ECommerceException;
 import com.senai.ecommercepedidosbreak.excecao.EstoqueInsuficienteException;
 import com.senai.ecommercepedidosbreak.excecao.ImportacaoException;
+import com.senai.ecommercepedidosbreak.excecao.Mensagens;
 import com.senai.ecommercepedidosbreak.excecao.PagamentoRecusadoException;
 import com.senai.ecommercepedidosbreak.modelo.Cliente;
 import com.senai.ecommercepedidosbreak.modelo.Endereco;
@@ -14,10 +15,10 @@ import com.senai.ecommercepedidosbreak.modelo.SituacaoPedido;
 import com.senai.ecommercepedidosbreak.modelo.pagamento.Boleto;
 import com.senai.ecommercepedidosbreak.modelo.pagamento.CartaoCredito;
 import com.senai.ecommercepedidosbreak.modelo.pagamento.Pix;
-import com.senai.ecommercepedidosbreak.servico.ClienteServico;
 import com.senai.ecommercepedidosbreak.servico.ImportadorDeProdutos;
 import com.senai.ecommercepedidosbreak.servico.ImportadorDeProdutos.ResultadoImportacao;
 import com.senai.ecommercepedidosbreak.util.PedidoUtils;
+import com.senai.ecommercepedidosbreak.util.Validador;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,13 +26,42 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Aplicacao {
 
     @FunctionalInterface
     private interface Cenario {
         void executar() throws ECommerceException;
+    }
+
+    /**
+     * Cadastro de clientes em memória, só para esta demonstração em console (Aula 09).
+     * O cadastro de verdade, com banco de dados, é o ClienteServico (Spring Data JPA).
+     */
+    private static class ClientesEmMemoria {
+
+        private final Map<String, Cliente> clientesPorDocumento = new LinkedHashMap<>();
+
+        Cliente cadastrar(String nome, String documento, String email, String telefone) {
+            String chave = Validador.documento(documento);
+            if (clientesPorDocumento.containsKey(chave)) {
+                throw new IllegalArgumentException(String.format(Mensagens.CLIENTE_DUPLICADO, documento));
+            }
+            Cliente cliente = new Cliente(nome, chave, email, telefone);
+            clientesPorDocumento.put(chave, cliente);
+            return cliente;
+        }
+
+        Cliente buscarPorDocumento(String documento) throws ClienteNaoEncontradoException {
+            Cliente cliente = clientesPorDocumento.get(Validador.documento(documento));
+            if (cliente == null) {
+                throw new ClienteNaoEncontradoException(documento);
+            }
+            return cliente;
+        }
     }
 
     private static int total = 0;
@@ -55,7 +85,7 @@ public class Aplicacao {
         Produto monitor = new Produto("MON-001", "Monitor antigo", new BigDecimal("500.00"), 5);
         monitor.setAtivo(false);
 
-        ClienteServico clientes = new ClienteServico();
+        ClientesEmMemoria clientes = new ClientesEmMemoria();
         Cliente ana = clientes.cadastrar(PedidoUtils.normalizarNome("  ana  paula souza "),
                 "123.456.789-00", "ana@email.com", "(16) 99999-1234");
 

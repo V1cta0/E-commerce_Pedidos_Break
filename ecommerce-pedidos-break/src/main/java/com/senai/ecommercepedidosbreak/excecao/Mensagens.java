@@ -68,6 +68,40 @@ public final class Mensagens {
     public static final String CARTAO_INVALIDO =
             "Número do cartão inválido: '%s'. Informe o cartão mascarado terminando com 4 dígitos, como **** 1234.";
 
+    // ---- Pedido: cancelamento e exclusão (Aula 13) ----
+    public static final String PEDIDO_JA_CANCELADO =
+            "O pedido %s já está cancelado.";
+    public static final String PEDIDO_NAO_CANCELAVEL =
+            "O pedido %s está %s e não pode mais ser cancelado.";
+    public static final String PEDIDO_NAO_EXCLUIVEL =
+            "O pedido %s está %s e não pode ser excluído. Pedido pago não se exclui: cancele-o.";
+    public static final String PEDIDO_NAO_ENCONTRADO =
+            "Nenhum pedido encontrado com o número '%s'. Confira o número digitado.";
+    public static final String PEDIDO_SEM_ITENS_SOLICITADOS =
+            "Informe ao menos um item para criar o pedido.";
+
+    // ---- Persistência (Aulas 12, 13 e 14) ----
+    public static final String REGISTRO_SEM_ID =
+            "%s sem id não pode ser %s.";
+    public static final String PRODUTO_DUPLICADO =
+            "Já existe um produto cadastrado com o código '%s' ou com o nome '%s'. Use o cadastro existente.";
+    public static final String PRODUTO_NAO_ENCONTRADO =
+            "Produto %d não encontrado. Confira o código informado.";
+    public static final String PRODUTO_EM_PEDIDOS =
+            "O produto %d está em pedidos e não pode ser excluído. Use a inativação para tirá-lo de linha.";
+    public static final String CLIENTE_EMAIL_DUPLICADO =
+            "Já existe um cliente cadastrado com o e-mail '%s'. Use o cadastro existente.";
+    public static final String CLIENTE_NAO_ENCONTRADO_ID =
+            "Cliente %d não encontrado. Confira o código informado.";
+    public static final String CLIENTE_COM_PEDIDOS =
+            "O cliente %d tem pedidos e não pode ser excluído: o histórico de vendas precisa ser preservado.";
+    public static final String CONFLITO_DE_VERSAO =
+            "O registro foi alterado por outra pessoa enquanto você o editava. Recarregue e tente de novo.";
+    public static final String FALHA_AO_GRAVAR =
+            "Falha ao gravar %s. Tente novamente ou fale com o suporte.";
+    public static final String FALHA_AO_EXCLUIR =
+            "Falha ao excluir %s. Tente novamente ou fale com o suporte.";
+
     public static final String IMPORTACAO_ARQUIVO =
             "Não foi possível ler o arquivo '%s'. Verifique se ele existe, se você tem permissão "
                     + "de leitura e se está salvo em UTF-8.";
