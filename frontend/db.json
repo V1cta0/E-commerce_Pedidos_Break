@@ -1,0 +1,42 @@
+{
+  "produtos": [
+    { "id": 1, "codigo": "NOT-001", "nome": "Notebook 14 polegadas", "descricao": "Intel i5, 8 GB de RAM, SSD de 256 GB", "preco": 3000, "quantidade": 5, "ativo": true },
+    { "id": 2, "codigo": "MOU-001", "nome": "Mouse sem fio", "descricao": "Sensor óptico, 1600 DPI", "preco": 89.9, "quantidade": 40, "ativo": true },
+    { "id": 3, "codigo": "TEC-001", "nome": "Teclado mecânico", "descricao": "Layout ABNT2, switch azul", "preco": 249.9, "quantidade": 12, "ativo": true },
+    { "id": 4, "codigo": "MON-001", "nome": "Monitor 24 polegadas", "descricao": "Full HD, 75 Hz", "preco": 749, "quantidade": 3, "ativo": true },
+    { "id": 5, "codigo": "FON-001", "nome": "Fone de ouvido", "descricao": "Headset com microfone", "preco": 129.5, "quantidade": 0, "ativo": true },
+    { "id": 6, "codigo": "CAB-001", "nome": "Cabo HDMI 2 m", "descricao": "Modelo antigo, fora de linha", "preco": 29.9, "quantidade": 8, "ativo": false }
+  ],
+  "clientes": [
+    { "id": 1, "nome": "Ana Souza", "documento": "12345678900", "email": "ana@email.com", "telefone": "(16) 99999-1234", "cidade": "São Carlos", "uf": "SP" },
+    { "id": 2, "nome": "Bruno Lima", "documento": "98765432100", "email": "bruno@email.com", "telefone": "", "cidade": "Ji-Paraná", "uf": "RO" },
+    { "id": 3, "nome": "Mercado Central Ltda", "documento": "12345678000190", "email": "contato@mercadocentral.com", "telefone": "(69) 3421-0000", "cidade": "Ji-Paraná", "uf": "RO" }
+  ],
+  "pedidos": [
+    {
+      "id": 1,
+      "numero": "PED-2026-00001",
+      "clienteId": 1,
+      "data": "2026-11-20T10:30:00.000Z",
+      "situacao": "PAGO",
+      "formaPagamento": "Pix",
+      "dataPagamento": "2026-11-20T10:35:00.000Z",
+      "itens": [
+        { "produtoId": 1, "nome": "Notebook 14 polegadas", "quantidade": 1, "precoPraticado": 3000 },
+        { "produtoId": 2, "nome": "Mouse sem fio", "quantidade": 2, "precoPraticado": 89.9 }
+      ]
+    },
+    {
+      "id": 2,
+      "numero": "PED-2026-00002",
+      "clienteId": 2,
+      "data": "2026-11-25T14:00:00.000Z",
+      "situacao": "ABERTO",
+      "formaPagamento": null,
+      "dataPagamento": null,
+      "itens": [
+        { "produtoId": 3, "nome": "Teclado mecânico", "quantidade": 1, "precoPraticado": 249.9 }
+      ]
+    }
+  ]
+}

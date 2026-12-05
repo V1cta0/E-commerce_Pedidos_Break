@@ -1,0 +1,22 @@
+/* O visual vem do Bootstrap; aqui ficam só os pequenos ajustes da aplicação. */
+body {
+  background-color: #f4f6f9;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.table > :not(caption) > * > * {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #6c757d;
+  white-space: nowrap;
+}

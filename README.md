@@ -41,26 +41,28 @@ clientes, pedidos e processamento de pagamentos.)_
 ## Estrutura de pastas
 
 ```
-ecommerce-pedidos-break/
-├── src/
-│   ├── main/
-│   │   ├── java/com/senai/ecommercepedidosbreak/
-│   │   │   ├── modelo/          # domínio + mapeamento JPA (Produto, Cliente, Pedido, ItemPedido, pagamento/)
-│   │   │   ├── repositorio/     # interfaces Spring Data (sem implementação escrita à mão)
-│   │   │   ├── servico/         # regras de negócio e @Transactional
-│   │   │   ├── excecao/         # exceções de negócio e mensagens
-│   │   │   ├── util/            # Validador e PedidoUtils
-│   │   │   └── app/             # demonstração em console (Aula 09)
-│   │   └── resources/
-│   │       ├── application.properties   # configuração (segredos vêm do ambiente)
-│   │       └── schema.sql               # fonte da verdade do banco
-│   └── test/
-│       ├── java/...             # *Test = unitário, *IT = integração
-│       └── resources/application.properties   # H2 em memória para os testes
+E-commerce_Pedidos_Break/
+├── ecommerce-pedidos-break/            # back-end (Spring Boot)
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/senai/ecommercepedidosbreak/
+│   │   │   │   ├── modelo/             # domínio + mapeamento JPA (Produto, Cliente, Pedido, ItemPedido, pagamento/)
+│   │   │   │   ├── repositorio/        # interfaces Spring Data (sem implementação escrita à mão)
+│   │   │   │   ├── servico/            # regras de negócio e @Transactional
+│   │   │   │   ├── excecao/            # exceções de negócio e mensagens
+│   │   │   │   ├── util/               # Validador e PedidoUtils
+│   │   │   │   └── app/                # demonstração em console (Aula 09)
+│   │   │   └── resources/
+│   │   │       ├── application.properties   # configuração (segredos vêm do ambiente)
+│   │   │       └── schema.sql               # fonte da verdade do banco
+│   │   └── test/
+│   │       ├── java/...                # *Test = unitário, *IT = integração
+│   │       └── resources/application.properties   # H2 em memória para os testes
+│   └── pom.xml
+├── frontend/                           # interface em React (Vite) + Bootstrap; veja frontend/README.md
 ├── docs/
-│   ├── PERSISTENCIA.md         # políticas de exclusão, transações, registro de migração
-│   └── TESTES.md               # estratégia de testes e relatório de cobertura
-├── pom.xml
+│   ├── PERSISTENCIA.md                 # políticas de exclusão, transações, registro de migração
+│   └── TESTES.md                       # estratégia de testes e relatório de cobertura
 ├── README.md
 └── .gitignore
 ```
